@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using System.Collections;
@@ -25,7 +26,6 @@ public class ControladorPrincipal : MonoBehaviour
     private float velocidadActual;
     private float direccionX = 0f;
 
-    private bool estabaPulsando = false;
     private bool solicitarSalto = false;
 
     void Start()
@@ -40,8 +40,10 @@ public class ControladorPrincipal : MonoBehaviour
 
     void Update()
     {
-        bool pulsandoAhora = Input.GetMouseButton(0); //el 0 indica el click izquierdo, 1 = click derecho, 2 = boton central(rueda ratón)
-        bool tapNuevo = pulsandoAhora && !estabaPulsando;
+        // Pointer es "lo que señala": el dedo en el móvil y el ratón en el editor.
+        // Es null si no hay ninguno conectado, por eso lo comprobamos antes.
+        // wasPressedThisFrame solo es true en el frame en que empieza la pulsación.
+        bool tapNuevo = Pointer.current != null && Pointer.current.press.wasPressedThisFrame;
 
         if (estado == EstadoJuego.Esperando && tapNuevo)
         {
@@ -58,8 +60,6 @@ public class ControladorPrincipal : MonoBehaviour
             animator.SetTrigger("jump");
             gestorSonido.ReproducirSalto();
         }
-
-        estabaPulsando = pulsandoAhora;
     }
 
     void FixedUpdate()
