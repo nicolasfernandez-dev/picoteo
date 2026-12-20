@@ -15,6 +15,7 @@ public class ControladorPrincipal : MonoBehaviour
     [SerializeField] private GestorPinchos gestorPinchos;
     [SerializeField] private GestorPuntuacion gestorPuntuacion;
     [SerializeField] private GestorGameOver gestorGameOver;
+    [SerializeField] private GestorSonido gestorSonido;
     [SerializeField] private Animator animator;
     [SerializeField] private GameObject jugadorObjeto;
     [SerializeField] private GameObject prefabExplosion;
@@ -55,6 +56,7 @@ public class ControladorPrincipal : MonoBehaviour
         {
             solicitarSalto = true;
             animator.SetTrigger("jump");
+            gestorSonido.ReproducirSalto();
         }
 
         estabaPulsando = pulsandoAhora;
@@ -105,6 +107,7 @@ public class ControladorPrincipal : MonoBehaviour
 
             // Primero sumamos el punto, porque la dificultad depende de la puntuación
             gestorPuntuacion.SumarPunto();
+            gestorSonido.ReproducirPunto();
             int puntos = gestorPuntuacion.ObtenerPuntuacionActual();
 
             velocidadActual = Mathf.Min(velocidad + puntos * aumentoPorPunto, velocidadMaxima);
@@ -125,6 +128,7 @@ public class ControladorPrincipal : MonoBehaviour
         if (estado != EstadoJuego.Jugando) return;
 
         estado = EstadoJuego.Muerto;
+        gestorSonido.ReproducirMuerte();
 
         // Iniciamos la secuencia de muerte en lugar de parar el tiempo de golpe
         StartCoroutine(SecuenciaMuerte());

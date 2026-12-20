@@ -296,6 +296,7 @@ MonoBehaviour:
   gestorPinchos: {fileID: 1665364217}
   gestorPuntuacion: {fileID: 1665364219}
   gestorGameOver: {fileID: 1665364220}
+  gestorSonido: {fileID: 1665364222}
   animator: {fileID: 0}
   jugadorObjeto: {fileID: 143896271}
   prefabExplosion: {fileID: 1587791179047215631, guid: dc7c8c53a71c8427e98e21c3b70bc7d9, type: 3}
@@ -1780,6 +1781,8 @@ GameObject:
   - component: {fileID: 1665364217}
   - component: {fileID: 1665364219}
   - component: {fileID: 1665364220}
+  - component: {fileID: 1665364221}
+  - component: {fileID: 1665364222}
   m_Layer: 0
   m_Name: GestorJuego
   m_TagString: Untagged
@@ -1849,6 +1852,118 @@ MonoBehaviour:
   panelGameOver: {fileID: 2008106504}
   textoPuntuacionFinal: {fileID: 542426138}
   textoRecord: {fileID: 496937532}
+--- !u!82 &1665364221
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1665364216}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &1665364222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1665364216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46bb28e48a024807a4a7bbca9f2f74d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GestorSonido
+  sonidoSalto: {fileID: 8300000, guid: a39352f76731454c9b13acb4e8fe988f, type: 3}
+  sonidoPunto: {fileID: 8300000, guid: ff8367221a2b4246a1950473a29dbab8, type: 3}
+  sonidoMuerte: {fileID: 8300000, guid: db51a55eebc547e9be81677d0562a1dc, type: 3}
 --- !u!1 &1767323377
 GameObject:
   m_ObjectHideFlags: 0
