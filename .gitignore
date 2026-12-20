@@ -17,3 +17,5 @@ UserSettings/
 *.searchindex
 .DS_Store
 .vscode/
+
+*.slnx
