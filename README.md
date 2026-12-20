@@ -1,25 +1,49 @@
-# Jump Spikes 🚀
+# Picoteo
 
-Un juego arcade 2D rápido y adictivo desarrollado en Unity. La premisa es simple: salta, esquiva los obstáculos y sobrevive el mayor tiempo posible para batir tu récord personal.
+Juego para móvil hecho en Unity que reúne minijuegos cortos de todo tipo. Es un proyecto personal en desarrollo y, de momento, incluye un minijuego.
 
-**Mecánicas Principales**
-* **Generación Procedural:** Los obstáculos se generan dinámicamente de forma infinita, utilizando un sistema de *Object Pooling* para garantizar un rendimiento óptimo.
-* **Control y Físicas:** Movimiento basado en impulsos rígidos con hitboxes ajustadas a medida para colisiones 100% justas.
-* **Game Feel:** Animaciones de impacto, explosiones de partículas modulares al morir y pausas antes del Game Over.
-* **Sistema de Puntuación:** Persistencia de datos para almacenar y actualizar automáticamente el High Score del jugador.
+## Minijuegos
 
-**Tecnologías y Arte**
-* **Motor:** Unity (C#).
-* **UI:** TextMeshPro con fuentes SDF generadas a medida para un escalado nítido en cualquier resolución.
-* **Arte Visual:** Sprites y texturas de alta calidad por [Kenney](https://www.kenney.nl/).
+### Jump Spikes
 
-**Cómo Jugar (Desarrolladores)**
-1. Clona este repositorio: `git clone https://github.com/[tu-usuario]/[tu-repositorio].git`
-2. Abre el proyecto a través de Unity Hub.
-3. Ve a la carpeta `Scenes` y abre la escena principal.
-4. Pulsa *Play* y haz clic/tap en la pantalla para saltar.
+Toca la pantalla para saltar, rebota de pared en pared y no toques los pinchos, el techo ni el suelo.
 
+- Cada rebote en una pared suma un punto y cambia los pinchos de sitio.
+- Cuantos más puntos llevas, más rápido vas y más pinchos aparecen.
+- El récord se guarda en el dispositivo.
+- El nivel se adapta al tamaño de cada pantalla.
 
-**En desarrollo**
+## Cómo abrirlo
 
+Necesitas Unity **6000.4.4f1**, que se instala desde Unity Hub.
 
+1. Clona el repositorio:
+   ```
+   git clone https://github.com/nicolasfernandez-dev/picoteo.git
+   ```
+2. En Unity Hub, añade la carpeta `picoteo` y abre el proyecto.
+3. Abre la escena `Assets/Minijuegos/JumpSpikes/Scenes/JumpSpikes.unity`.
+4. En la pestaña Game, elige un formato vertical, como 9:16.
+5. Pulsa Play. El clic del ratón hace de toque.
+
+## Estructura
+
+```
+Assets/
+├── Comun/          fuentes y sprites compartidos entre minijuegos
+└── Minijuegos/
+    └── JumpSpikes/ escena, scripts, animaciones y sonidos del minijuego
+```
+
+Cada minijuego tiene su propia carpeta dentro de `Minijuegos`.
+
+## Tecnologías
+
+- Unity 6 con Universal Render Pipeline (2D)
+- C#
+- Input System
+- TextMesh Pro
+
+## Créditos
+
+Sprites de [Kenney](https://www.kenney.nl/).
