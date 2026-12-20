@@ -5,7 +5,12 @@ using System.Collections;
 
 public class ControladorPrincipal : MonoBehaviour
 {
-    [SerializeField] private float velocidad = 3f;
+    // Los estados por los que pasa una partida. Solo se puede estar en uno a la vez.
+    private enum EstadoJuego { Esperando, Jugando, Muerto }
+
+    [SerializeField] private float velocidad = 3f; // velocidad inicial
+    [SerializeField] private float velocidadMaxima = 6f;
+    [SerializeField] private float aumentoPorPunto = 0.05f; // cuánto acelera con cada punto
     [SerializeField] private float fuerzaSalto = 4f;
     [SerializeField] private GestorPinchos gestorPinchos;
     [SerializeField] private GestorPuntuacion gestorPuntuacion;
@@ -15,7 +20,8 @@ public class ControladorPrincipal : MonoBehaviour
     [SerializeField] private GameObject prefabExplosion;
 
     private Rigidbody2D rb;
-    private bool juegoIniciado = false;
+    private EstadoJuego estado = EstadoJuego.Esperando;
+    private float velocidadActual;
     private float direccionX = 0f;
 
     private bool estabaPulsando = false;
@@ -26,6 +32,7 @@ public class ControladorPrincipal : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         if (animator == null) animator = GetComponent<Animator>();
         rb.gravityScale = 0f;
+        velocidadActual = velocidad;
 
         //gestorPinchos = FindAnyObjectByType<GestorPinchos>();
     }
@@ -35,7 +42,7 @@ public class ControladorPrincipal : MonoBehaviour
         bool pulsandoAhora = Input.GetMouseButton(0); //el 0 indica el click izquierdo, 1 = click derecho, 2 = boton central(rueda ratón)
         bool tapNuevo = pulsandoAhora && !estabaPulsando;
 
-        if (!juegoIniciado && tapNuevo)
+        if (estado == EstadoJuego.Esperando && tapNuevo)
         {
             IniciarJuego();
 
@@ -44,7 +51,7 @@ public class ControladorPrincipal : MonoBehaviour
 
         }
 
-        else if (juegoIniciado && tapNuevo)
+        else if (estado == EstadoJuego.Jugando && tapNuevo)
         {
             solicitarSalto = true;
             animator.SetTrigger("jump");
@@ -56,10 +63,10 @@ public class ControladorPrincipal : MonoBehaviour
     void FixedUpdate()
     {
         // 2. EJECUTAR LAS FÍSICAS (Siempre en FixedUpdate)
-        if (!juegoIniciado) return;
+        if (estado != EstadoJuego.Jugando) return;
 
         // Movimiento horizontal continuo
-        rb.linearVelocity = new Vector2(direccionX * velocidad, rb.linearVelocity.y);
+        rb.linearVelocity = new Vector2(direccionX * velocidadActual, rb.linearVelocity.y);
         rb.angularVelocity = 100f;
 
         // CONSUMIMOS LA ORDEN: Si se solicitó un salto, lo ejecutamos ahora.
@@ -79,11 +86,14 @@ public class ControladorPrincipal : MonoBehaviour
         rb.gravityScale = 1f;
         //float mitadPantalla = Screen.width / 2f; de momento no lo uso
         direccionX = 1f; //variable = condicion ? valor_si_true : valor_si_false
-        juegoIniciado = true;
+        estado = EstadoJuego.Jugando;
 
     }
     void OnCollisionEnter2D(Collision2D collision)
     {
+        // Solo cuentan los choques mientras se juega (evita sumar un punto después de morir)
+        if (estado != EstadoJuego.Jugando) return;
+
         if (collision.gameObject.CompareTag("LimiteMuerte"))
         {
             morir();
@@ -92,9 +102,13 @@ public class ControladorPrincipal : MonoBehaviour
         if (collision.gameObject.CompareTag("LimiteLateral"))
         {
             direccionX *= -1f;
-            gestorPinchos.CambiarPinchos(direccionX);
 
+            // Primero sumamos el punto, porque la dificultad depende de la puntuación
             gestorPuntuacion.SumarPunto();
+            int puntos = gestorPuntuacion.ObtenerPuntuacionActual();
+
+            velocidadActual = Mathf.Min(velocidad + puntos * aumentoPorPunto, velocidadMaxima);
+            gestorPinchos.CambiarPinchos(direccionX, puntos);
         }
 
     }
@@ -108,9 +122,9 @@ public class ControladorPrincipal : MonoBehaviour
     private void morir()
     {
         // Si el juego ya está detenido, no hacemos nada (evita múltiples choques)
-        if (!juegoIniciado) return;
+        if (estado != EstadoJuego.Jugando) return;
 
-        juegoIniciado = false;
+        estado = EstadoJuego.Muerto;
 
         // Iniciamos la secuencia de muerte en lugar de parar el tiempo de golpe
         StartCoroutine(SecuenciaMuerte());

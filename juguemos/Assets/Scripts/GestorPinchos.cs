@@ -6,7 +6,12 @@ public class GestorPinchos : MonoBehaviour
     [SerializeField] private GameObject pinchoPrefab;       // arrastra el prefab aquí en el Inspector
     [SerializeField] private Transform paredIzquierda;      // arrastra ParedIzquierda aquí
     [SerializeField] private Transform paredDerecha;        // arrastra ParedDerecha aquí
-    [SerializeField] private int cantidadPinchos = 4;       // cuántos pinchos aparecen cada vez
+    [SerializeField] private AjustadorCamara ajustadorCamara; // arrastra la Main Camera aquí
+
+    [Header("Dificultad")]
+    [SerializeField] private int pinchosIniciales = 2;      // cuántos aparecen al empezar
+    [SerializeField, Range(1, 5)] private int pinchosMaximos = 4; // en la pantalla más baja no caben más de 5
+    [SerializeField, Min(1)] private int puntosPorPincho = 10;    // cada cuántos puntos se añade uno
 
     private List<GameObject> poolPinchos = new List<GameObject>();
 
@@ -14,14 +19,13 @@ public class GestorPinchos : MonoBehaviour
     {
         InicializarPool();
         // Al inicio mostramos pinchos en la pared derecha (dirección inicial por defecto)
-        CambiarPinchos(1f);
+        CambiarPinchos(1f, 0);
     }
 
     private void InicializarPool()
     {
-        int cantidadTotal = 6;
-
-        for (int i = 0; i < cantidadTotal; i++)
+        // Nunca hay más pinchos a la vez que el máximo, así que no hace falta crear más
+        for (int i = 0; i < pinchosMaximos; i++)
         {
             GameObject nuevoPincho = Instantiate(pinchoPrefab);
             nuevoPincho.SetActive(false); // Nacen apagados
@@ -29,12 +33,12 @@ public class GestorPinchos : MonoBehaviour
         }
     }
 
-    public void CambiarPinchos(float direccionX)
+    public void CambiarPinchos(float direccionX, int puntos)
     {
         DesactivarPinchosActivos();
 
         Transform paredObjetivo = direccionX > 0 ? paredDerecha : paredIzquierda;
-        List<float> posicionesY = CalcularPosicionesAleatorias();
+        List<float> posicionesY = CalcularPosicionesAleatorias(CalcularCantidad(puntos));
         ActivarPinchosEnPared(paredObjetivo, posicionesY);
     }
 
@@ -47,48 +51,50 @@ public class GestorPinchos : MonoBehaviour
     }
 
 
-    private List<float> CalcularPosicionesAleatorias()
+    // Empieza con pocos pinchos y añade uno cada "puntosPorPincho" puntos, hasta el máximo
+    private int CalcularCantidad(int puntos)
     {
-        List<float> posicionesGeneradas = new List<float>();
-        float alturaMin = -4.5f;
-        float alturaMax = 4.5f;
+        return Mathf.Min(pinchosIniciales + puntos / puntosPorPincho, pinchosMaximos);
+    }
+
+    private List<float> CalcularPosicionesAleatorias(int cantidad)
+    {
+        // Los pinchos ocupan todo el alto de la pantalla, dejando 0,5 unidades de margen en cada borde
+        float alturaMax = ajustadorCamara.MitadAlto - 0.5f;
+        float alturaMin = -alturaMax;
         float separacionMinima = 2f;
-        int intentosMaximos = 100;
 
-        for (int i = 0; i < cantidadPinchos; i++)
+        // Reservamos primero la separación obligatoria; lo que sobra se reparte al azar
+        float espacioLibre = (alturaMax - alturaMin) - separacionMinima * (cantidad - 1);
+
+        List<float> posiciones = new List<float>();
+        for (int i = 0; i < cantidad; i++)
         {
-            for (int intento = 0; intento < intentosMaximos; intento++)
-            {
-                float candidata = Random.Range(alturaMin, alturaMax);
-                bool solapado = false;
-
-                // Comprobamos la distancia contra las posiciones ya aprobadas
-                foreach (float posExistente in posicionesGeneradas)
-                {
-                    if (Mathf.Abs(posExistente - candidata) < separacionMinima)
-                    {
-                        solapado = true;
-                        break;
-                    }
-                }
-
-                if (!solapado)
-                {
-                    posicionesGeneradas.Add(candidata);
-                    break; // Salimos del bucle de intentos porque ya tenemos una válida
-                }
-            }
+            posiciones.Add(Random.Range(0f, espacioLibre));
         }
 
-        return posicionesGeneradas;
+        // Ordenados de abajo a arriba, empujamos cada uno "i" separaciones:
+        // así dos pinchos vecinos siempre quedan, como poco, a separacionMinima
+        posiciones.Sort();
+        for (int i = 0; i < cantidad; i++)
+        {
+            posiciones[i] += alturaMin + i * separacionMinima;
+        }
+
+        return posiciones;
     }
 
 
     private void ActivarPinchosEnPared(Transform pared, List<float> posicionesY)
     {
         bool esParedDerecha = pared == paredDerecha;
-        float offsetX = esParedDerecha ? -0.65f : 0.65f;
+        float haciaDentro = esParedDerecha ? -1f : 1f; // sentido hacia el centro de la pantalla
         float rotacionZ = esParedDerecha ? 90f : -90f;
+
+        // Partimos de la cara interior de la pared, no de su centro:
+        // así el grosor de la pared no afecta a dónde salen los pinchos
+        float caraInterior = pared.position.x + haciaDentro * pared.localScale.x / 2f;
+        float posicionX = caraInterior + haciaDentro * 0.15f;
 
         foreach (float y in posicionesY)
         {
@@ -97,7 +103,7 @@ public class GestorPinchos : MonoBehaviour
             if (pinchoLibre != null)
             {
                 // Sobreescribimos sus transformadas (Posición y Rotación)
-                Vector3 nuevaPosicion = new Vector3(pared.position.x + offsetX, y, 0f);
+                Vector3 nuevaPosicion = new Vector3(posicionX, y, 0f);
                 pinchoLibre.transform.position = nuevaPosicion;
                 pinchoLibre.transform.rotation = Quaternion.Euler(0f, 0f, rotacionZ);
 
